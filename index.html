@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮 赛博木鱼 - 电子功德</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0a0a0a 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        body::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px); pointer-events: none; animation: scan 3s linear infinite; }
+        @keyframes scan { 0% { transform: translateY(0); } 100% { transform: translateY(4px); } }
+        .container { text-align: center; z-index: 1; padding: 20px; }
+        h1 { color: #00ffff; font-size: 2.5em; margin-bottom: 10px; text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #00ffff; animation: glow 2s ease-in-out infinite; }
+        @keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        .subtitle { color: #ff00ff; font-size: 1.2em; margin-bottom: 30px; text-shadow: 0 0 10px #ff00ff; }
+        .merit-counter { background: rgba(0, 255, 255, 0.1); border: 2px solid #00ffff; border-radius: 15px; padding: 20px 40px; margin-bottom: 30px; box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1); }
+        .merit-label { color: #00ff00; font-size: 1.5em; margin-bottom: 10px; }
+        .merit-count { color: #00ffff; font-size: 3em; font-weight: bold; text-shadow: 0 0 20px #00ffff; }
+        .muyu-container { position: relative; margin: 30px auto; cursor: pointer; transition: transform 0.1s; }
+        .muyu-container:active { transform: scale(0.95); }
+        .muyu { width: 200px; height: 180px; position: relative; margin: 0 auto; }
+        .muyu-body { width: 100%; height: 100%; background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; border: 3px solid #00ffff; box-shadow: 0 0 30px rgba(0, 255, 255, 0.5), inset 0 0 30px rgba(0, 255, 255, 0.2); position: relative; overflow: hidden; }
+        .muyu-eye { position: absolute; width: 30px; height: 30px; background: #00ffff; border-radius: 50%; top: 50px; box-shadow: 0 0 20px #00ffff; animation: blink 3s infinite; }
+        .muyu-eye.left { left: 50px; }
+        .muyu-eye.right { right: 50px; }
+        @keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+        .muyu-mouth { position: absolute; width: 60px; height: 30px; border: 3px solid #ff00ff; border-top: none; border-radius: 0 0 30px 30px; bottom: 40px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 15px #ff00ff; }
+        .muyu-pattern { position: absolute; width: 100%; height: 100%; background: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(0, 255, 255, 0.1) 20px, rgba(0, 255, 255, 0.1) 22px); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+        .knock-effect { position: absolute; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, rgba(0, 255, 255, 0.8) 0%, transparent 70%); transform: scale(0); opacity: 0; pointer-events: none; }
+        .knock-effect.animate { animation: knockWave 0.5s ease-out; }
+        @keyframes knockWave { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+        .merit-popup { position: absolute; color: #00ff00; font-size: 1.5em; font-weight: bold; text-shadow: 0 0 10px #00ff00; pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 100; }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.5); } }
+        .hint { color: #888; margin-top: 30px; font-size: 1em; }
+        .hint span { color: #00ffff; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .combo { position: fixed; top: 20px; right: 20px; color: #ff00ff; font-size: 2em; text-shadow: 0 0 20px #ff00ff; opacity: 0; transition: opacity 0.3s; }
+        .combo.show { opacity: 1; animation: comboShake 0.5s; }
+        @keyframes comboShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .achievement { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(135deg, #ff00ff, #00ffff); color: #fff; padding: 15px 30px; border-radius: 30px; font-size: 1.2em; box-shadow: 0 0 30px rgba(0, 255, 255, 0.5); transition: transform 0.5s; z-index: 1000; }
+        .achievement.show { transform: translateX(-50%) translateY(0); }
+        .particle { position: absolute; width: 10px; height: 10px; background: #00ffff; border-radius: 50%; pointer-events: none; }
+        .halo { position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 2px solid rgba(255, 215, 0, 0.3); animation: haloRotate 10s linear infinite; }
+        @keyframes haloRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="halo"></div>
+    <div class="container">
+        <h1>🔮 赛博木鱼</h1>
+        <p class="subtitle">电子功德 · 在线积累</p>
+        <div class="merit-counter"><div class="merit-label">💾 累计功德</div><div class="merit-count" id="meritCount">0</div></div>
+        <div class="muyu-container" id="muyuContainer">
+            <div class="muyu">
+                <div class="muyu-body">
+                    <div class="muyu-pattern"></div>
+                    <div class="muyu-eye left"></div>
+                    <div class="muyu-eye right"></div>
+                    <div class="muyu-mouth"></div>
+                    <div class="knock-effect" id="knockEffect"></div>
+                </div>
+            </div>
+        </div>
+        <p class="hint"><span>👆 点击木鱼 积累功德 👆</span></p>
+    </div>
+    <div class="combo" id="combo">连击 x<span id="comboCount">0</span></div>
+    <div class="achievement" id="achievement">🏆 成就解锁：<span id="achievementText"></span></div>
+    <script>
+        let meritCount = 0, comboCount = 0, comboTimer = null, audioContext = null;
+        const achievements = [{ count: 10, text: '初入佛门' }, { count: 50, text: '小有所成' }, { count: 100, text: '功德无量' }, { count: 500, text: '赛博活佛' }, { count: 1000, text: '电子如来' }];
+        let unlockedAchievements = [];
+        function initAudio() { if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)(); }
+        function playKnockSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator(), gainNode = audioContext.createGain();
+            oscillator.connect(gainNode); gainNode.connect(audioContext.destination);
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            oscillator.start(audioContext.currentTime); oscillator.stop(audioContext.currentTime + 0.15);
+        }
+        function createMeritPopup(x, y) {
+            const popup = document.createElement('div');
+            popup.className = 'merit-popup'; popup.textContent = '功德 +1';
+            popup.style.left = x + 'px'; popup.style.top = y + 'px';
+            document.body.appendChild(popup); setTimeout(() => popup.remove(), 1000);
+        }
+        function createParticles(x, y) {
+            const colors = ['#00ffff', '#ff00ff', '#00ff00', '#ffff00'];
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle'; particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = x + 'px'; particle.style.top = y + 'px';
+                document.body.appendChild(particle);
+                const angle = (Math.PI * 2 * i) / 8, velocity = 50 + Math.random() * 50;
+                const tx = Math.cos(angle) * velocity, ty = Math.sin(angle) * velocity;
+                particle.animate([{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }], { duration: 500, easing: 'ease-out' }).onfinish = () => particle.remove();
+            }
+        }
+        function updateCombo() {
+            comboCount++;
+            const comboEl = document.getElementById('combo'), comboCountEl = document.getElementById('comboCount');
+            comboCountEl.textContent = comboCount;
+            if (comboCount >= 2) comboEl.classList.add('show');
+            clearTimeout(comboTimer);
+            comboTimer = setTimeout(() => { comboCount = 0; comboEl.classList.remove('show'); }, 2000);
+        }
+        function checkAchievements() {
+            achievements.forEach(achievement => {
+                if (meritCount >= achievement.count && !unlockedAchievements.includes(achievement.count)) {
+                    unlockedAchievements.push(achievement.count); showAchievement(achievement.text);
+                }
+            });
+        }
+        function showAchievement(text) {
+            const achievementEl = document.getElementById('achievement'), achievementTextEl = document.getElementById('achievementText');
+            achievementTextEl.textContent = text; achievementEl.classList.add('show');
+            setTimeout(() => achievementEl.classList.remove('show'), 3000);
+        }
+        function knockMuyu(event) {
+            initAudio(); meritCount++;
+            document.getElementById('meritCount').textContent = meritCount;
+            playKnockSound();
+            const knockEffect = document.getElementById('knockEffect');
+            knockEffect.classList.remove('animate'); void knockEffect.offsetWidth; knockEffect.classList.add('animate');
+            const rect = event.target.getBoundingClientRect();
+            const x = event.clientX || (rect.left + rect.width / 2), y = event.clientY || (rect.top + rect.height / 2);
+            createMeritPopup(x, y - 50); createParticles(x, y);
+            updateCombo(); checkAchievements();
+            const muyuContainer = document.getElementById('muyuContainer');
+            muyuContainer.style.transform = 'scale(0.95)';
+            setTimeout(() => muyuContainer.style.transform = 'scale(1)', 100);
+        }
+        document.getElementById('muyuContainer').addEventListener('click', knockMuyu);
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') { e.preventDefault();
+                const muyuContainer = document.getElementById('muyuContainer');
+                const rect = muyuContainer.getBoundingClientRect();
+                knockMuyu({ target: muyuContainer, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 });
+            }
+        });
+        const savedMerit = localStorage.getItem('cyberMuyuMerit');
+        if (savedMerit) { meritCount = parseInt(savedMerit); document.getElementById('meritCount').textContent = meritCount; }
+        setInterval(() => localStorage.setItem('cyberMuyuMerit', meritCount.toString()), 5000);
+    </script>
+</body>
+</html>
